@@ -14,7 +14,6 @@ import java.time.ZoneId;
 public class FechamentoAutomaticoScheduler {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(FechamentoAutomaticoScheduler.class);
-  //private static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
 
   private final Clock clock;
   private final ExecutarFechamentoService executarFechamentoService;
