@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type SyntheticEvent } from "react";
 import type { TipoMovimentacao } from "../types/movimentacao";
 import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from "@mui/material";
 import { normalizarValorMonetario } from "../utils/normalizarValorMonetario";
@@ -46,7 +46,9 @@ export default function MovimentacaoDialog({
     }
 
     
-async function handleConfirmar() {
+async function handleConfirmar(event: SyntheticEvent) {
+  event.preventDefault();
+
   if (envioEmAndamento.current) {
     return;
   }
@@ -98,15 +100,21 @@ async function handleConfirmar() {
       <Dialog
         open={open}
         onClose={(_event, reason) => {
-            if (envioEmAndamento.current){
-                return;
-            }
-            if (reason === 'escapeKeyDown' || reason === 'backdropClick') {
-                handleCancelar();
-            }
+          if (envioEmAndamento.current) {
+            return;
+          }
+          if (reason === "escapeKeyDown" || reason === "backdropClick") {
+            handleCancelar();
+          }
         }}
         fullWidth
         maxWidth="xs"
+        slotProps={{
+          paper: {
+            component: "form",
+            onSubmit: handleConfirmar,
+          },
+        }}
       >
         <DialogTitle sx={{ fontWeight: 600 }} color="textSecondary">
           {titulo}
@@ -135,11 +143,7 @@ async function handleConfirmar() {
                 },
               }}
             />
-            {erroOperacao && (
-              <Alert severity="error">
-                {erroOperacao}
-              </Alert>
-            )}
+            {erroOperacao && <Alert severity="error">{erroOperacao}</Alert>}
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
@@ -147,8 +151,8 @@ async function handleConfirmar() {
             Cancelar
           </Button>
           <Button
+            type="submit"
             variant="contained"
-            onClick={handleConfirmar}
             disabled={enviando}
             startIcon={
               enviando ? (
