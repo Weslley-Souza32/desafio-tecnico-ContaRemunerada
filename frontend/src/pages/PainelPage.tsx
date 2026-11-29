@@ -62,6 +62,41 @@ export function PainelPage() {
       }
 
       let ativo = true;
+      let consultaEmAndamento = false;
+
+      const intervalo = setInterval(async () => {
+        if (consultaEmAndamento) {
+          return;
+        }
+
+        consultaEmAndamento = true;
+
+        try {
+          const response = await contaService.consultarSaldo(contaId);
+
+          if (ativo) {
+            setSaldo(response);
+          }
+        } catch {
+          // Mantém o último saldo exibido em caso de falha.
+          // O tratamento global de autenticação permanece no httpClient.
+        } finally {
+          consultaEmAndamento = false;
+        }
+      }, 30_000);
+
+      return () => {
+        ativo = false;
+        clearInterval(intervalo);
+      };
+    }, [contaId]);
+
+    useEffect(() => {
+      if (contaId === null) {
+        return;
+      }
+
+      let ativo = true;
 
       async function carregarExtrato() {
         setLoadingExtrato(true);
